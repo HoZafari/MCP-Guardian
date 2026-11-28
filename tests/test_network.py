@@ -22,6 +22,22 @@ def test_blocks_private_ip():
         validate_server_endpoint("https://10.0.0.5/mcp")
 
 
+def test_private_override_does_not_allow_loopback_or_metadata():
+    for endpoint in ("https://127.0.0.1/mcp", "https://169.254.169.254/latest/meta-data",
+                     "https://[::1]/mcp", "https://[fe80::1]/mcp"):
+        with pytest.raises(UnsafeEndpoint):
+            validate_server_endpoint(endpoint, allow_private=True)
+
+
+def test_private_override_allows_private_service_address():
+    assert validate_server_endpoint("https://10.0.0.5/mcp", allow_private=True)
+
+
 def test_rejects_url_credentials():
     with pytest.raises(UnsafeEndpoint):
         validate_server_endpoint("https://user:pass@example.com/mcp")
+
+
+def test_rejects_malformed_port():
+    with pytest.raises(UnsafeEndpoint):
+        validate_server_endpoint("https://example.com:99999/mcp")
