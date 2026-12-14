@@ -1,5 +1,9 @@
 # MCP Guardian
 
+[![CI](https://github.com/HoZafari/MCP-Guardian/actions/workflows/ci.yml/badge.svg)](https://github.com/HoZafari/MCP-Guardian/actions/workflows/ci.yml)
+
+**Part of the [five-project agent security portfolio](https://github.com/HoZafari/AgentShield/blob/main/docs/PORTFOLIO.md).**
+
 **Security scanner and policy gate for Model Context Protocol (MCP) tool ecosystems.** MCP Guardian inspects tool manifests, tool descriptions, JSON Schema input contracts, server identity metadata, artifact digests, and remote server endpoints.
 
 > Status: research-grade security reference implementation. The current release provides deterministic manifest and endpoint analysis. It is not a full MCP protocol proxy, runtime sandbox, or cryptographic publisher-verification service.
@@ -14,6 +18,10 @@
 - HTTPS-only endpoint validation.
 - SSRF protections against localhost, cloud metadata hostnames, and non-public IP destinations.
 - Explicit DNS rebinding/TOCTOU caveat: callers must pin and revalidate the resolved address at connection time.
+
+## Approved manifest integrity
+
+Pin a reviewed tool definition using a digest held outside the MCP server. Any change in description, schema, version or publisher requires review. See [manifest integrity](docs/MANIFEST_INTEGRITY.md) and [action proof integration](docs/proof-carrying-actions-integration.md).
 
 ## Architecture
 
