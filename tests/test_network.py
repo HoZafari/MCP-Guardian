@@ -41,3 +41,13 @@ def test_rejects_url_credentials():
 def test_rejects_malformed_port():
     with pytest.raises(UnsafeEndpoint):
         validate_server_endpoint("https://example.com:99999/mcp")
+
+@pytest.mark.parametrize("host", ["0.0.0.1", "192.0.2.1", "198.51.100.1", "203.0.113.1", "240.0.0.1", "100.64.0.1"])
+def test_private_override_does_not_allow_reserved_addresses(host):
+    with pytest.raises(UnsafeEndpoint):
+        validate_server_endpoint(f"https://{host}/mcp", allow_private=True)
+
+@pytest.mark.parametrize("url", ["https://@10.0.0.5/mcp", "https://10.0.0.5/\nmcp", "https://10.0.0.5/\\mcp"])
+def test_ambiguous_endpoint_syntax_rejected(url):
+    with pytest.raises(UnsafeEndpoint):
+        validate_server_endpoint(url, allow_private=True)
