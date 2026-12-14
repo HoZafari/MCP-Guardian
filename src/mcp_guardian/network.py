@@ -16,6 +16,11 @@ _HARD_DENY_NETWORKS = tuple(ipaddress.ip_network(item) for item in (
 ))
 
 
+_RFC1918 = tuple(ipaddress.ip_network(item) for item in (
+    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+))
+
+
 def _is_hard_denied(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     candidate = address.ipv4_mapped if isinstance(address, ipaddress.IPv6Address) else address
     if candidate is None:
@@ -31,7 +36,7 @@ def validate_server_endpoint(url: str, *, allow_private: bool = False) -> str:
     pin the validated address and re-check at connection time to prevent DNS
     rebinding. This function is not a network proxy or egress firewall.
     """
-    if not isinstance(url, str) or len(url) > 2048:
+    if not isinstance(url, str) or len(url) > 2048 or any(ord(c) <= 32 or ord(c) == 127 for c in url) or "\\" in url:
         raise UnsafeEndpoint("Endpoint URL must be a string no longer than 2048 characters")
     try:
         parsed = urlparse(url)
@@ -40,7 +45,7 @@ def validate_server_endpoint(url: str, *, allow_private: bool = False) -> str:
         raise UnsafeEndpoint("Endpoint URL or port is malformed") from exc
     if parsed.scheme != "https" or not parsed.hostname:
         raise UnsafeEndpoint("MCP server endpoint must be an absolute HTTPS URL")
-    if parsed.username or parsed.password:
+    if parsed.username is not None or parsed.password is not None:
         raise UnsafeEndpoint("Credentials in endpoint URLs are prohibited")
     if port is not None and not 1 <= port <= 65535:
         raise UnsafeEndpoint("Endpoint port is outside the valid range")
@@ -62,7 +67,7 @@ def validate_server_endpoint(url: str, *, allow_private: bool = False) -> str:
         if _is_hard_denied(address):
             raise UnsafeEndpoint("Endpoint resolves to a prohibited local, link-local, multicast or metadata address")
         if not address.is_global:
-            private_v4 = isinstance(address, ipaddress.IPv4Address) and address.is_private
+            private_v4 = isinstance(address, ipaddress.IPv4Address) and any(address in net for net in _RFC1918)
             if not (allow_private and private_v4):
                 raise UnsafeEndpoint("Endpoint resolves to a non-public or reserved IP address")
     return url
