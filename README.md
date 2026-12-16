@@ -1,6 +1,6 @@
 # MCP Guardian
 
-> **This repository is archived.** Its code moved into [AgentShield](https://github.com/HoZafari/AgentShield) as [`agentshield.mcp`](https://github.com/HoZafari/AgentShield/tree/main/src/agentshield/mcp), where it shares one proof format and test suite with the other controls. Install with `pip install -e .` from AgentShield and import `agentshield.mcp`. This copy is kept read-only for history.
+> **This repository has moved.** Its code moved into [AgentShield](https://github.com/HoZafari/AgentShield) as [`agentshield.mcp`](https://github.com/HoZafari/AgentShield/tree/main/src/agentshield/mcp), where it shares one proof format and test suite with the other controls. Install with `pip install -e .` from AgentShield and import `agentshield.mcp`. This copy is no longer maintained.
 
 [![CI](https://github.com/HoZafari/MCP-Guardian/actions/workflows/ci.yml/badge.svg)](https://github.com/HoZafari/MCP-Guardian/actions/workflows/ci.yml)
 
